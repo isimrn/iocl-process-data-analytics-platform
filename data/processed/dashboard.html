@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IOCL Process Data Analytics Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f1f5f9;color:#111827;font-size:13px}
+.hdr{background:linear-gradient(135deg,#003087,#1e3a8a);padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.iocl{background:#C8102E;color:#fff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:6px;letter-spacing:1px}
+.hdr-t{color:#fff;font-size:14px;font-weight:600}
+.hdr-s{color:#93c5fd;font-size:10px}
+.hdr-pills{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.pill{border-radius:6px;padding:3px 10px;color:#fff;font-size:10px}
+.tabs{background:#fff;border-bottom:1px solid #e5e7eb;display:flex;overflow-x:auto;padding:0 16px}
+.tab{padding:10px 14px;font-size:12px;color:#6b7280;border:none;background:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;font-weight:400}
+.tab.on{color:#C8102E;border-bottom-color:#C8102E;font-weight:600}
+.page{display:none;padding:16px;max-width:1200px;margin:0 auto}
+.page.on{display:block}
+.sh{border-left:4px solid #C8102E;padding-left:12px;margin-bottom:14px}
+.sh-t{font-size:14px;font-weight:600}
+.sh-s{font-size:11px;color:#6b7280;margin-top:2px}
+.kpis{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:10px 14px;min-width:95px}
+.kpi-l{font-size:9px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px}
+.kpi-v{font-size:20px;font-weight:700}
+.kpi-s{font-size:9px;color:#9ca3af;margin-top:1px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin-bottom:12px}
+.card-t{font-size:12px;font-weight:600;margin-bottom:8px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.brow{display:grid;grid-template-columns:140px 1fr 42px;gap:6px;padding:4px 0;align-items:center;border-bottom:1px solid #f9fafb}
+.bfill{height:10px;border-radius:2px;min-width:2px}
+.tag{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;display:inline-block}
+.frow{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #f3f4f6;align-items:flex-start}
+.rcard{background:#f8fafc;border-radius:8px;padding:10px 12px;border:1px solid #e5e7eb;margin-bottom:6px}
+.dm-phases{display:flex;align-items:center;gap:0;margin-bottom:14px;flex-wrap:wrap}
+.dm-ph{text-align:center;padding:8px 14px;border-radius:8px;border:2px solid #e5e7eb;background:#fff;min-width:85px;cursor:pointer;transition:all .15s}
+.dm-cn{width:14px;height:2px;background:#e5e7eb}
+.ctrl th,.ctrl td{padding:6px 8px;font-size:11px;border-bottom:1px solid #f3f4f6;text-align:left}
+.ctrl th{color:#9ca3af;font-size:10px;font-weight:600;background:#f8fafc}
+.fish-btn{padding:4px 10px;border-radius:20px;font-size:11px;border:2px solid #e5e7eb;background:#fff;cursor:pointer;color:#6b7280;margin:0 4px 4px 0}
+.fish-btn.on{font-weight:600}
+.fish-item{border-radius:8px;padding:8px 10px;font-size:11px;margin-bottom:6px;line-height:1.4}
+.legend{display:flex;gap:14px;margin-top:6px;font-size:10px;color:#6b7280;flex-wrap:wrap}
+.ldot{display:inline-block;width:12px;height:10px;border-radius:2px;vertical-align:middle;margin-right:4px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="iocl">IOCL</div>
+  <div>
+    <div class="hdr-t">Process Data Analytics Platform</div>
+    <div class="hdr-s">Catalytic Cracking Unit · Panipat Refinery · Jan 2025 · Modules 1–5 Integrated</div>
+  </div>
+  <div class="hdr-pills">
+    <span class="pill" style="background:rgba(255,255,255,0.18)">1,300 records</span>
+    <span class="pill" style="background:rgba(255,255,255,0.18)">27 parameters</span>
+    <span class="pill" style="background:#C8102Ecc">Cpk: 0.574 ⚠</span>
+    <span class="pill" style="background:#f59e0b99">314 WE violations</span>
+    <span class="pill" style="background:#22c55e80">5 modules ✅</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab on" onclick="show(0)">🏠 Summary</button>
+  <button class="tab" onclick="show(1)">📊 EDA</button>
+  <button class="tab" onclick="show(2)">🎯 RCA</button>
+  <button class="tab" onclick="show(3)">🔧 Bottleneck</button>
+  <button class="tab" onclick="show(4)">📈 SPC</button>
+  <button class="tab" onclick="show(5)">🎯 DMAIC</button>
+</div>
+
+<!-- PAGE 0: SUMMARY -->
+<div class="page on" id="p0">
+  <div class="sh"><div class="sh-t">Executive Summary — IOCL CCU Process Analytics</div><div class="sh-s">All findings from Modules 1–5 · Jan 2025 · 1,300 readings · 27 parameters</div></div>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-l">Avg Product Yield</div><div class="kpi-v" style="color:#C8102E">49.75<span style="font-size:11px;font-weight:400;color:#9ca3af"> %</span></div><div class="kpi-s">σ = 5.67</div></div>
+    <div class="kpi"><div class="kpi-l">Process Cpk</div><div class="kpi-v" style="color:#C8102E">0.574</div><div class="kpi-s">Target ≥ 1.33</div></div>
+    <div class="kpi"><div class="kpi-l">Sigma Level</div><div class="kpi-v" style="color:#C8102E">1.72<span style="font-size:11px;font-weight:400;color:#9ca3af"> σ</span></div><div class="kpi-s">Target ≥ 3σ</div></div>
+    <div class="kpi"><div class="kpi-l">PPM Defects</div><div class="kpi-v" style="color:#C8102E">78k</div><div class="kpi-s">Target ≤ 66</div></div>
+    <div class="kpi"><div class="kpi-l">WE Violations</div><div class="kpi-v" style="color:#f59e0b">314</div><div class="kpi-s">All R3/R4 drift</div></div>
+    <div class="kpi"><div class="kpi-l">R1 Violations</div><div class="kpi-v" style="color:#22c55e">0</div><div class="kpi-s">No 3σ breaches</div></div>
+    <div class="kpi"><div class="kpi-l">Bottleneck Stage</div><div class="kpi-v" style="font-size:13px;color:#C8102E">Control System</div><div class="kpi-s">Avg CV = 37.7%</div></div>
+    <div class="kpi"><div class="kpi-l">Best Cpk Param</div><div class="kpi-v" style="font-size:12px;color:#f59e0b">Regen Temp</div><div class="kpi-s">Cpk = 1.1444</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-t">Pipeline findings — all 5 modules complete</div>
+      <div class="frow"><span style="font-size:14px">✅</span><div><div style="font-size:11px;font-weight:600;color:#003087">M1 Preprocessing</div><div style="font-size:11px;color:#6b7280">1,300 rows clean. 1,121 NaN = Normal operation. Zero duplicates, gaps, out-of-range values.</div></div></div>
+      <div class="frow"><span style="font-size:14px">✅</span><div><div style="font-size:11px;font-weight:600;color:#003087">M2 EDA</div><div style="font-size:11px;color:#6b7280">No shift effect (ANOVA p=0.61). No disturbance type significantly impacts yield (all p&gt;0.05).</div></div></div>
+      <div class="frow"><span style="font-size:14px">✅</span><div><div style="font-size:11px;font-weight:600;color:#003087">M3 RCA</div><div style="font-size:11px;color:#6b7280">CSI top driver r=−0.101, p=0.0003. 6 significant correlations of 23 tested. 4-cause Pareto built.</div></div></div>
+      <div class="frow"><span style="font-size:14px">✅</span><div><div style="font-size:11px;font-weight:600;color:#003087">M4 Bottleneck</div><div style="font-size:11px;color:#6b7280">Control System worst stage (CV=37.7%). Feed_Flow_Rate top actionable fix (CV=23.56%).</div></div></div>
+      <div class="frow"><span style="font-size:14px">✅</span><div><div style="font-size:11px;font-weight:600;color:#003087">M5 SPC</div><div style="font-size:11px;color:#6b7280">0×R1, 0×R2. 314×R3/R4 drift violations. 10/11 params incapable (Cpk&lt;1.0).</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-t">Top 5 ranked recommendations</div>
+      <div id="recs-div"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-t">Product Yield — full time series (Jan 1–5, 2025) · 1,300 readings · USL=60%, LSL=40%</div>
+    <canvas id="c-ts" height="70"></canvas>
+    <div class="legend"><span><span class="ldot" style="background:#C8102E"></span>Product Yield %</span><span><span class="ldot" style="background:#003087"></span>Conversion Rate %</span><span>— — USL/LSL spec limits</span></div>
+  </div>
+</div>
+
+<!-- PAGE 1: EDA -->
+<div class="page" id="p1">
+  <div class="sh"><div class="sh-t">Module 2 — Exploratory Data Analysis</div><div class="sh-s">1,300 readings · 27 parameters · 5-min DCS intervals · Jan 1–5, 2025</div></div>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-l">Avg Product Yield</div><div class="kpi-v">49.75<span style="font-size:11px;font-weight:400;color:#9ca3af"> %</span></div><div class="kpi-s">σ = 5.67</div></div>
+    <div class="kpi"><div class="kpi-l">Avg Conversion Rate</div><div class="kpi-v">80.21<span style="font-size:11px;font-weight:400;color:#9ca3af"> %</span></div><div class="kpi-s">σ = 5.74</div></div>
+    <div class="kpi"><div class="kpi-l">Avg Reactor Temp</div><div class="kpi-v">520.5<span style="font-size:11px;font-weight:400;color:#9ca3af"> °C</span></div><div class="kpi-s">Setpoint drift ±59°C</div></div>
+    <div class="kpi"><div class="kpi-l">Disturbance Events</div><div class="kpi-v">179</div><div class="kpi-s">13.8% of readings</div></div>
+    <div class="kpi"><div class="kpi-l">Shift ANOVA</div><div class="kpi-v" style="color:#22c55e;font-size:14px">p=0.61</div><div class="kpi-s">Not significant</div></div>
+    <div class="kpi"><div class="kpi-l">Low Yield Readings</div><div class="kpi-v" style="color:#C8102E">25.9<span style="font-size:11px;font-weight:400;color:#9ca3af"> %</span></div><div class="kpi-s">337 of 1,300</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-t">Product Yield & Conversion Rate — time series</div>
+      <canvas id="c-eda-ts" height="120"></canvas>
+      <div class="legend"><span><span class="ldot" style="background:#C8102E"></span>Product Yield %</span><span><span class="ldot" style="background:#003087"></span>Conversion Rate %</span></div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-t">Avg yield by shift — ANOVA p=0.61 (no significant effect)</div>
+        <canvas id="c-shift" height="100"></canvas>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="card-t">Yield category breakdown</div>
+        <div id="yield-cats"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:12px">
+      <strong>Key EDA insight:</strong> No disturbance type significantly impacts Product Yield (all t-test p&gt;0.05 vs Normal). The correlation matrix shows all |r|&lt;0.11 between process parameters and yield. This tells RCA that the root cause is systemic — not individual disturbance events.
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 2: RCA -->
+<div class="page" id="p2">
+  <div class="sh"><div class="sh-t">Module 3 — Root-Cause Analysis</div><div class="sh-s">Pearson correlations · Pareto analysis · Fishbone 6M · PELT change-points</div></div>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-l">Parameters Tested</div><div class="kpi-v" style="color:#003087">23</div><div class="kpi-s">vs Product_Yield</div></div>
+    <div class="kpi"><div class="kpi-l">Significant p&lt;0.05</div><div class="kpi-v" style="color:#C8102E">6</div><div class="kpi-s">of 23 tested</div></div>
+    <div class="kpi"><div class="kpi-l">Strongest Driver</div><div class="kpi-v" style="font-size:13px;color:#C8102E">CSI</div><div class="kpi-s">r=−0.101, p=0.0003</div></div>
+    <div class="kpi"><div class="kpi-l">All |r| values</div><div class="kpi-v" style="font-size:14px;color:#f59e0b">&lt; 0.11</div><div class="kpi-s">No single dominant</div></div>
+    <div class="kpi"><div class="kpi-l">Pareto Top Cause</div><div class="kpi-v" style="font-size:12px;color:#003087">Feed Change</div><div class="kpi-s">124 events (34.5%)</div></div>
+    <div class="kpi"><div class="kpi-l">Change-Points</div><div class="kpi-v" style="color:#003087">6</div><div class="kpi-s">PELT structural breaks</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-t">Correlation ranking — |r| with Product_Yield (all 23 candidates tested)</div>
+      <div id="corr-bars"></div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-t">Disturbance event Pareto</div>
+        <div id="pareto-div"></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 12px;font-size:12px">
+          <strong style="color:#C8102E">Primary finding:</strong> All |r|&lt;0.11 — no single parameter dominates yield variation. The <strong>control system quality</strong> (PID tuning, CSI r=−0.101) is the root cause. Fixing the controller will improve yield more than any physical process change.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-t">Ishikawa (6M) fishbone — causes of variable Product_Yield · Click a category to explore</div>
+    <div id="fish-tabs" style="margin-bottom:10px"></div>
+    <div id="fish-content" class="g2"></div>
+  </div>
+</div>
+
+<!-- PAGE 3: BOTTLENECK -->
+<div class="page" id="p3">
+  <div class="sh"><div class="sh-t">Module 4 — Bottleneck Detection</div><div class="sh-s">CV% ranking · Stage analysis · What-if yield gain scenarios</div></div>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-l">System Bottleneck</div><div class="kpi-v" style="font-size:13px;color:#C8102E">Control System</div><div class="kpi-s">Avg CV = 37.7%</div></div>
+    <div class="kpi"><div class="kpi-l">Top Process BN</div><div class="kpi-v" style="font-size:12px;color:#C8102E">Feed Flow Rate</div><div class="kpi-s">CV = 23.56%</div></div>
+    <div class="kpi"><div class="kpi-l">Most Stable Param</div><div class="kpi-v" style="font-size:11px;color:#22c55e">Setpoint Regen Temp</div><div class="kpi-s">CV = 1.69%</div></div>
+    <div class="kpi"><div class="kpi-l">Best What-If Gain</div><div class="kpi-v" style="color:#003087">+1.11<span style="font-size:11px;font-weight:400;color:#9ca3af"> %</span></div><div class="kpi-s">Energy Consumption</div></div>
+    <div class="kpi"><div class="kpi-l">Bottleneck Count</div><div class="kpi-v" style="color:#C8102E">8</div><div class="kpi-s">params with CV&gt;15%</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-t">CV% ranking — all parameters (red = bottleneck CV&gt;15%)</div>
+      <div id="cv-bars" style="max-height:380px;overflow-y:auto"></div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-t">Process stage analysis</div>
+        <div id="stage-div"></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="card-t">What-if yield gain (if CV reduced to target)</div>
+        <div id="whatif-div"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 4: SPC -->
+<div class="page" id="p4">
+  <div class="sh"><div class="sh-t">Module 5 — Statistical Process Control (SPC)</div><div class="sh-s">Control limits · 4 Western Electric rules · Cp/Cpk process capability</div></div>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-l">Total WE Violations</div><div class="kpi-v" style="color:#C8102E">314</div><div class="kpi-s">All R3 + R4</div></div>
+    <div class="kpi"><div class="kpi-l">R1 (Beyond 3σ)</div><div class="kpi-v" style="color:#22c55e">0</div><div class="kpi-s">No extreme outliers</div></div>
+    <div class="kpi"><div class="kpi-l">R2 (Sudden shift)</div><div class="kpi-v" style="color:#22c55e">0</div><div class="kpi-s">No 2σ sudden shifts</div></div>
+    <div class="kpi"><div class="kpi-l">R3 (Drift)</div><div class="kpi-v" style="color:#f59e0b">245</div><div class="kpi-s">4/5 beyond 1σ</div></div>
+    <div class="kpi"><div class="kpi-l">R4 (Mean shift)</div><div class="kpi-v" style="color:#f59e0b">94</div><div class="kpi-s">8 consec. same side</div></div>
+    <div class="kpi"><div class="kpi-l">Best Cpk</div><div class="kpi-v" style="color:#f59e0b">1.1444</div><div class="kpi-s">Regenerator Temp</div></div>
+    <div class="kpi"><div class="kpi-l">Worst Cpk</div><div class="kpi-v" style="color:#C8102E">0.5456</div><div class="kpi-s">Emissions NOx</div></div>
+    <div class="kpi"><div class="kpi-l">Avg Sigma Level</div><div class="kpi-v" style="color:#C8102E">1.97<span style="font-size:11px;font-weight:400;color:#9ca3af"> σ</span></div><div class="kpi-s">Target ≥ 3σ</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-t">Product_Yield — SPC control chart · UCL=66.76 · Mean=49.75 · LCL=32.75</div>
+      <canvas id="c-spc" height="130"></canvas>
+      <div class="legend">
+        <span><span class="ldot" style="background:#ef4444;border-radius:50%"></span>WE violation (2σ zone)</span>
+        <span style="color:#f59e0b">— — ±2σ warning limits</span>
+        <span style="color:#ef4444">— — ±3σ control limits (UCL/LCL)</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-t">WE violations per parameter (R3 drift + R4 shift)</div>
+      <div id="viol-bars"></div>
+      <div class="legend"><span><span class="ldot" style="background:#C8102E"></span>R3 (drift)</span><span><span class="ldot" style="background:#003087;opacity:0.7"></span>R4 (shift)</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-t">Process capability — Cpk for all 11 monitored parameters · Target Cpk ≥ 1.33 (4σ)</div>
+    <canvas id="c-cpk" height="90"></canvas>
+    <div class="legend">
+      <span style="color:#22c55e">■ World class (Cpk≥1.67)</span>
+      <span style="color:#f59e0b">■ Marginal (≥1.0)</span>
+      <span style="color:#C8102E">■ Incapable (&lt;1.0)</span>
+      <span>— Min acceptable 1.0 &nbsp;&nbsp; — Six Sigma target 1.33</span>
+    </div>
+    <div style="margin-top:10px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 12px;font-size:12px">
+      <strong style="color:#C8102E">Key SPC insight:</strong> 0 Rule-1 and 0 Rule-2 violations = process never spikes. 314 Rule-3/4 violations = process <em>slowly drifts</em>. All parameters are statistically "in control" (no 3σ breaches) yet nearly all are process-incapable (Cpk&lt;1.0). This is the classic "stable but incapable" finding — the fix is reducing variability (σ), not chasing individual outliers.
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 5: DMAIC -->
+<div class="page" id="p5">
+  <div class="sh"><div class="sh-t">DMAIC Six Sigma Tracker</div><div class="sh-s">Project: IOCL CCU Product Yield Improvement · Current Cpk 0.574 → Target 1.33</div></div>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-l">Current Cpk</div><div class="kpi-v" style="color:#C8102E">0.574</div><div class="kpi-s">Target ≥ 1.33</div></div>
+    <div class="kpi"><div class="kpi-l">Sigma Level</div><div class="kpi-v" style="color:#C8102E">1.72<span style="font-size:11px;font-weight:400;color:#9ca3af"> σ</span></div><div class="kpi-s">Target ≥ 3σ</div></div>
+    <div class="kpi"><div class="kpi-l">Current Yield</div><div class="kpi-v" style="color:#C8102E">49.75<span style="font-size:11px;font-weight:400;color:#9ca3af"> %</span></div><div class="kpi-s">Target ≥ 55%</div></div>
+    <div class="kpi"><div class="kpi-l">PPM Defects</div><div class="kpi-v" style="color:#C8102E">78k</div><div class="kpi-s">Target ≤ 66</div></div>
+    <div class="kpi"><div class="kpi-l">DMAIC Progress</div><div class="kpi-v" style="color:#003087">3/5</div><div class="kpi-s">D+M+A complete</div></div>
+    <div class="kpi"><div class="kpi-l">Actions Defined</div><div class="kpi-v" style="color:#6b7280">9</div><div class="kpi-s">All planned</div></div>
+  </div>
+  <div class="dm-phases" id="dm-phases"></div>
+  <div id="dm-content" class="card" style="margin-bottom:12px"></div>
+  <div class="card">
+    <div class="card-t">Control plan — ready for post-improvement implementation (Phase 5)</div>
+    <table class="ctrl" style="width:100%;border-collapse:collapse">
+      <thead><tr><th>Parameter</th><th>Spec limits</th><th>Chart type</th><th>Alert threshold</th><th>Owner</th><th>Response</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Product_Yield</strong></td><td>40–60 %</td><td>X-bar R</td><td>2σ alert</td><td>Shift Supervisor</td><td>Adjust setpoints, notify engineer</td></tr>
+        <tr><td><strong>Feed_Flow_Rate</strong></td><td>50–120 kL/hr</td><td>I-MR</td><td>2σ alert</td><td>Field Operator</td><td>Check control valve position</td></tr>
+        <tr><td><strong>Reactor_Temperature</strong></td><td>480–560 °C</td><td>I-MR</td><td>2σ alert</td><td>DCS System</td><td>Check PID loop, notify engineer</td></tr>
+        <tr><td><strong>Control_Stability_Index</strong></td><td>0.9–1.0</td><td>Individuals</td><td>CSI &lt; 0.85</td><td>Process Engineer</td><td>Trigger PID auto-retune routine</td></tr>
+        <tr><td><strong>Feedstock_Quality_Index</strong></td><td>0.75–0.85</td><td>X-bar S</td><td>FQI outside 0.7–0.9</td><td>Lab Technician</td><td>Adjust feedstock blending ratio</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+// ══ DATA ══════════════════════════════════════════════════════════════
+const PY=[48.26,54.55,47.52,59.45,45.03,47.86,43.6,55.83,46.35,42.84,46.17,48.72,47.37,40.02,47.94,58.02,47.27,55.03,44.99,56.38,42.34,59.05,44.56,52.47,59.92,46.9,47.93,52.42,53.83,44.2,46.21,58.69,51.67,44.17,47.03,58.52,47.5,51.18,47.49,51.91,49.04,56.85,52.77,53.82,55.03,46.99,50.88,45.78,44.09,50.09,50.27,59.05,54.91,54.05,41.21,57.96,40.54,58.98,51.58,58.23,46.81,49.92,58.54,49.82,42.77,49.24,56.83,56.06,55.55,53.24,48.37,48.32,49.52,48.89,44.37,53.08,57.44,54.38,58.42,55.44,46.93,56.63,40.76,56.25,42.26,59.56,52.68,46.9,50.28,47.87,43.94,57.15,55.42,46.78,40.46,56.21,40.71,57.94,43.89,47.48];
+const CR=[86.51,82.26,85.72,79.79,79.89,77.46,70.52,73.76,86.6,89.53,86.17,73.4,85.35,83.27,74.3,80.08,89.8,82.26,87.55,71.79,76.07,75.33,83.41,89.01,75.45,87.93,84.2,85.94,79.08,86.84,86.77,80.29,85.88,78.17,71.12,89.26,84.35,81.18,70.65,83.0,86.42,78.67,89.36,88.22,86.78,70.05,83.64,76.75,70.55,77.4,76.35,72.69,70.17,87.85,73.65,87.56,76.34,84.97,88.02,88.18,71.47,70.3,79.83,85.73,80.43,86.3,76.19,78.53,78.01,78.56,79.25,83.48,88.34,83.62,72.58,82.48,73.88,89.4,89.77,79.28,78.59,85.26,80.45,71.17,86.95,83.85,70.86,85.79,73.51,77.33,74.01,89.83,81.5,86.71,84.72,82.96,73.26,78.34,75.42,84.45];
+const LABS=Array.from({length:100},(_,i)=>`d${Math.ceil((i+1)/20)}`);
+
+const CORR=[
+  {p:"Control_Stability_Index",r:-0.101,sig:true},{p:"Regenerator_Temp_Deviation",r:-0.0765,sig:true},
+  {p:"Regenerator_Temperature",r:-0.0731,sig:true},{p:"Feedstock_Quality_Index",r:-0.0685,sig:true},
+  {p:"Fractionator_Bottom_Temp",r:0.0586,sig:true},{p:"Energy_Consumption",r:0.057,sig:true},
+  {p:"Fractionator_Top_Temp",r:0.0404,sig:false},{p:"PID_Kd",r:0.0397,sig:false},
+  {p:"Setpoint_Reactor_Temp",r:0.0372,sig:false},{p:"PID_Kp",r:0.0297,sig:false},
+  {p:"Feed_Flow_Rate",r:0.0275,sig:false},{p:"Reactor_Pressure",r:-0.0177,sig:false},
+  {p:"Reactor_Temperature",r:-0.0124,sig:false},{p:"Catalyst_Activity",r:-0.0002,sig:false},
+];
+const PARETO=[
+  {c:"Feed Change",count:124,pct:34.54,cum:34.54,imp:+0.057},
+  {c:"AirFlow Fluctuation",count:119,pct:33.15,cum:67.69,imp:-1.004},
+  {c:"Power Dip",count:60,pct:16.71,cum:84.4,imp:+0.807},
+  {c:"Catalyst Replacement",count:56,pct:15.6,cum:100.0,imp:+0.54},
+];
+const FISH={
+  Machine:{col:"#C8102E",items:["Reactor Temp: mean=520.5°C, σ=23.37","Reactor Pressure: CV=14.46%","Regenerator Temp: r=−0.073, p=0.008 ✓ sig.","Fractionator Bottom: r=+0.059, p=0.035 ✓ sig."]},
+  Method:{col:"#f59e0b",items:["Control Stability Index: r=−0.101, p=0.0003 ✓✓✓","PID Kd CV=60.73% — extreme instability","PID Ki CV=57.52% — extreme instability","PID Kp CV=52.47% — extreme instability"]},
+  Material:{col:"#003087",items:["Feedstock Quality Index: r=−0.069, p=0.014 ✓ sig.","Feed_Flow_Rate: CV=23.56% — top actionable BN","Catalyst Activity: CV=14.46% (moderate)","Catalyst/Oil Ratio: CV=19.15%"]},
+  Manpower:{col:"#8b5cf6",items:["Feed Change Events: 124 occurrences (34.5%)","Catalyst Replacement: 56 events (15.6%)","Shift effect: NOT significant (ANOVA p=0.61)"]},
+  Measurement:{col:"#10b981",items:["Control Stability Index: top measured driver","Reward Score: mean=0.37, no sig. link to yield","Air Flow Rate: CV=13.06%"]},
+  "Mother Nature":{col:"#06b6d4",items:["AirFlow Fluctuation: 119 events, Δyield=−1.004%","Power Dip: 60 events, Δyield=+0.807%","No disturbance type significantly impacts yield (all p>0.05)"]},
+};
+const CV_RANK=[
+  {p:"PID_Kd",cv:60.73,cls:"bottleneck"},{p:"PID_Ki",cv:57.524,cls:"bottleneck"},
+  {p:"PID_Kp",cv:52.468,cls:"bottleneck"},{p:"Emissions_SOx",cv:40.913,cls:"bottleneck"},
+  {p:"Emissions_NOx",cv:29.685,cls:"bottleneck"},{p:"Feed_Flow_Rate",cv:23.556,cls:"bottleneck"},
+  {p:"Energy_Consumption",cv:19.312,cls:"bottleneck"},{p:"Catalyst_to_Oil_Ratio",cv:19.148,cls:"bottleneck"},
+  {p:"Catalyst_Activity",cv:14.459,cls:"moderate"},{p:"Reactor_Pressure",cv:14.458,cls:"moderate"},
+  {p:"Feedstock_Quality_Index",cv:14.232,cls:"moderate"},{p:"Air_Flow_Rate",cv:13.057,cls:"moderate"},
+  {p:"Reward_Score",cv:11.913,cls:"moderate"},{p:"Product_Yield",cv:11.392,cls:"moderate"},
+  {p:"Fractionator_Top_Temp",cv:8.169,cls:"stable"},{p:"Conversion_Rate",cv:7.156,cls:"stable"},
+  {p:"Control_Stability_Index",cv:6.448,cls:"stable"},{p:"Reactor_Temperature",cv:4.49,cls:"stable"},
+  {p:"Regenerator_Temperature",cv:4.144,cls:"stable"},{p:"Setpoint_Reactor_Temp",cv:2.24,cls:"stable"},
+  {p:"Setpoint_Regenerator_Temp",cv:1.692,cls:"stable"},
+];
+const STAGES=[
+  {s:"Control System",cv:37.726,sat:59.85,worst:"PID_Kd",cls:"bottleneck"},
+  {s:"Stage 1 — Feed Prep",cv:17.849,sat:48.92,worst:"Feed_Flow_Rate",cls:"bottleneck"},
+  {s:"Stage 3 — Separation",cv:10.943,sat:38.23,worst:"Energy_Consumption",cls:"moderate"},
+  {s:"Stage 2 — Reaction",cv:9.037,sat:48.38,worst:"Reactor_Pressure",cls:"stable"},
+];
+const WHATIF=[
+  {p:"Energy_Consumption",from:19.31,to:10.0,gain:1.1054},{p:"Catalyst_to_Oil_Ratio",from:19.15,to:10.0,gain:1.0861},
+  {p:"Reactor_Pressure",from:14.46,to:8.0,gain:0.8773},{p:"Catalyst_Activity",from:14.46,to:8.0,gain:0.8179},
+  {p:"Feed_Flow_Rate",from:23.56,to:12.0,gain:0.5499},
+];
+const CAP=[
+  {p:"Regenerator_Temperature",cpk:1.1444,sigma:3.433,ppm:562.7,cls:"marginal"},
+  {p:"Air_Flow_Rate",cpk:0.9679,sigma:2.904,ppm:3359.6,cls:"incapable"},
+  {p:"Catalyst_to_Oil_Ratio",cpk:0.5837,sigma:1.751,ppm:44530.7,cls:"incapable"},
+  {p:"Catalyst_Activity",cpk:0.5745,sigma:1.724,ppm:83478.8,cls:"incapable"},
+  {p:"Product_Yield",cpk:0.5735,sigma:1.720,ppm:77957.0,cls:"incapable"},
+  {p:"Feed_Flow_Rate",cpk:0.5730,sigma:1.719,ppm:77364.2,cls:"incapable"},
+  {p:"Conversion_Rate",cpk:0.5684,sigma:1.705,ppm:81690.2,cls:"incapable"},
+  {p:"Reactor_Pressure",cpk:0.5684,sigma:1.705,ppm:84694.5,cls:"incapable"},
+  {p:"Energy_Consumption",cpk:0.5676,sigma:1.703,ppm:85434.4,cls:"incapable"},
+  {p:"Reactor_Temperature",cpk:0.5633,sigma:1.690,ppm:87035.5,cls:"incapable"},
+  {p:"Emissions_NOx",cpk:0.5456,sigma:1.637,ppm:95388.3,cls:"incapable"},
+];
+const VIOLS=[
+  {p:"Air_Flow_Rate",r3:14,r4:10},{p:"Catalyst_Activity",r3:25,r4:10},{p:"Catalyst_to_Oil_Ratio",r3:23,r4:2},
+  {p:"Conversion_Rate",r3:21,r4:15},{p:"Emissions_NOx",r3:19,r4:8},{p:"Energy_Consumption",r3:19,r4:12},
+  {p:"Feed_Flow_Rate",r3:26,r4:7},{p:"Product_Yield",r3:17,r4:2},{p:"Reactor_Pressure",r3:25,r4:9},
+  {p:"Reactor_Temperature",r3:27,r4:6},{p:"Regenerator_Temperature",r3:9,r4:8},
+].sort((a,b)=>(b.r3+b.r4)-(a.r3+a.r4));
+const DMAIC_DATA=[
+  {phase:"Define",done:true,icon:"📌",col:"#22c55e",
+   items:[["Problem","Product_Yield Cpk=0.574. ~78,000 PPM defect rate. Process cannot consistently meet 40–60% spec."],
+          ["Scope","IOCL Panipat CCU — Jan 2025. 1,300 readings, 27 parameters, 5-min DCS intervals."],
+          ["Goal","Raise Cpk 0.574→1.33. Reduce PPM 78,000→66. Reduce yield σ from 5.67→2.51 (56% reduction)."]]},
+  {phase:"Measure",done:true,icon:"📏",col:"#22c55e",
+   items:[["Data Quality","1,300 rows × 27 cols. Zero duplicates. Zero timestamp gaps. Zero out-of-range sensor values."],
+          ["Baseline","Yield mean=49.75%, σ=5.67%, Cpk=0.574, sigma=1.72. PPM defect rate = 77,957."],
+          ["WE Rules","314 total violations. 0×R1 (no 3σ breaches). 0×R2. 245×R3 (drift). 94×R4 (shift)."]]},
+  {phase:"Analyze",done:true,icon:"🔬",col:"#22c55e",
+   items:[["Root Cause #1","Control_Stability_Index: r=−0.101, p=0.0003. PID Kd/Ki/Kp CV>50% — PID controller drives yield variation."],
+          ["Root Cause #2","Feed_Flow_Rate: CV=23.56%, highest physically controllable parameter. Stage 1 avg CV=17.8%."],
+          ["Root Cause #3","Feedstock_Quality_Index: r=−0.069, p=0.014. FQI varies 0.6–1.0 — standardise feedstock blending."]]},
+  {phase:"Improve",done:false,icon:"🔧",col:"#f59e0b",
+   items:[["Action 1","Retune PID controller (Kp, Ki, Kd). Target: CSI > 0.95 sustained. Expected: all R3/R4 violations reduce."],
+          ["Action 2","Install feed flow control valve. Target: Feed_Flow_Rate CV < 12%. Expected yield gain: +0.55%."],
+          ["Action 3","Implement feedstock blending protocol. Target: FQI range 0.75–0.85. Expected: Cpk improves all params."]]},
+  {phase:"Control",done:false,icon:"🛡️",col:"#9ca3af",
+   items:[["SPC Plan","Monitor Product_Yield, Feed_Flow_Rate, CSI with 2σ alert thresholds. Weekly Cpk review meeting."],
+          ["Response Plan","R3/R4 violation → engineer review within 2 hours. R1/R2 → immediate shutdown review."],
+          ["Target","Cpk ≥ 1.0 for Product_Yield within 3 months. Cpk ≥ 1.33 within 12 months. Monthly SPC reanalysis."]]},
+];
+
+// ══ HELPERS ═══════════════════════════════════════════════════════════
+const R="#C8102E",B="#003087";
+function cpkCol(c){return c>=1.33?"#22c55e":c>=1.0?"#f59e0b":"#C8102E"}
+function cvCol(c){return c>15?"#C8102E":c>10?"#f59e0b":"#22c55e"}
+
+Chart.defaults.font.size=10;
+Chart.defaults.color="#6b7280";
+
+function hbar(el,items,maxV){
+  items.forEach(({label,v1,v2,c1,c2,total})=>{
+    const d=document.createElement("div");
+    d.className="brow";
+    const p1=(v1/maxV*100).toFixed(1),p2=v2?(v2/maxV*100).toFixed(1):0;
+    d.innerHTML=`<div style="font-size:9px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${label}</div>
+      <div style="display:flex;gap:2px;align-items:center">
+        <div class="bfill" style="width:${p1}%;background:${c1}"></div>
+        ${v2?`<div class="bfill" style="width:${p2}%;background:${c2};opacity:0.7"></div>`:""}
+      </div>
+      <div style="font-size:9px;font-weight:600;text-align:right">${total}</div>`;
+    el.appendChild(d);
+  });
+}
+
+// ══ PAGE 0: SUMMARY ═══════════════════════════════════════════════════
+new Chart(document.getElementById("c-ts"),{
+  type:"line",
+  data:{labels:LABS,datasets:[
+    {data:PY,borderColor:R,borderWidth:1,pointRadius:0,fill:false,tension:0.2,label:"Yield %"},
+    {data:CR,borderColor:B,borderWidth:1,pointRadius:0,fill:false,tension:0.2,label:"Conv Rate %"},
+  ]},
+  options:{plugins:{legend:{display:false},annotation:{annotations:{
+    usl:{type:"line",yMin:60,yMax:60,borderColor:"#ef4444",borderDash:[4,2],borderWidth:1},
+    lsl:{type:"line",yMin:40,yMax:40,borderColor:"#ef4444",borderDash:[4,2],borderWidth:1},
+  }}},scales:{y:{min:38,max:93},x:{ticks:{maxTicksLimit:8},grid:{display:false}}},responsive:true,maintainAspectRatio:true}
+});
+const RECS=[
+  {n:"1",p:"Critical",t:"Retune PID controller (Kp, Ki, Kd)","why":"CSI r=−0.101, p=0.0003. PID gains all CV>50%. Top statistical driver.",impact:"+Cpk across all params"},
+  {n:"2",p:"High",t:"Install Feed Flow Rate control valve","why":"CV=23.56% → target 12%. Top physically actionable bottleneck.",impact:"+0.55% yield gain"},
+  {n:"3",p:"High",t:"Standardise feedstock blending","why":"FQI r=−0.069 (p=0.014). Target FQI range 0.75–0.85.",impact:"Reduces feed variability"},
+  {n:"4",p:"Medium",t:"Use Regen Temp loop as PID benchmark","why":"Only near-capable param (Cpk=1.14). Copy its PID tuning.",impact:"Accelerates retuning"},
+  {n:"5",p:"Medium",t:"Set SPC alerts at 2σ not 3σ","why":"Current 3σ limits catch nothing — all variation within ±3σ.",impact:"Earlier drift intervention"},
+];
+const RC={Critical:R,High:"#f59e0b",Medium:"#6b7280"};
+document.getElementById("recs-div").innerHTML=RECS.map(r=>`
+  <div class="rcard" style="border-left:3px solid ${RC[r.p]}">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+      <span style="background:${RC[r.p]};color:#fff;border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">${r.n}</span>
+      <span style="font-size:11px;font-weight:600">${r.t}</span>
+    </div>
+    <div style="font-size:10px;color:#6b7280;margin-bottom:2px">${r.why}</div>
+    <div style="font-size:10px;color:#22c55e;font-weight:600">→ ${r.impact}</div>
+  </div>`).join("");
+
+// ══ PAGE 1: EDA ═══════════════════════════════════════════════════════
+new Chart(document.getElementById("c-eda-ts"),{
+  type:"line",
+  data:{labels:LABS,datasets:[
+    {data:PY,borderColor:R,borderWidth:1,pointRadius:0,fill:false,tension:0.2,label:"Yield %"},
+    {data:CR,borderColor:B,borderWidth:1,pointRadius:0,fill:false,tension:0.2,label:"Conv Rate %"},
+  ]},
+  options:{plugins:{legend:{display:false}},scales:{y:{min:38,max:93},x:{ticks:{maxTicksLimit:6},grid:{display:false}}},responsive:true,maintainAspectRatio:true}
+});
+new Chart(document.getElementById("c-shift"),{
+  type:"bar",
+  data:{labels:["Night (00–07)","Day (08–15)","Evening (16–23)"],datasets:[{data:[49.957,49.62,49.645],backgroundColor:[R,R,R],borderRadius:4}]},
+  options:{plugins:{legend:{display:false}},scales:{y:{min:49,max:51},x:{grid:{display:false}}},responsive:true,maintainAspectRatio:true}
+});
+document.getElementById("yield-cats").innerHTML=[
+  {cat:"High (52–60%)",n:493,pct:37.9,c:"#22c55e"},
+  {cat:"Normal (45–52%)",n:470,pct:36.2,c:"#f59e0b"},
+  {cat:"Low (40–45%)",n:337,pct:25.9,c:R},
+].map(d=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+  <div style="background:${d.c};border-radius:3px;width:10px;height:10px;flex-shrink:0"></div>
+  <div style="font-size:11px;flex:1">${d.cat}</div>
+  <div style="font-size:11px;font-weight:600">${d.n} (${d.pct}%)</div>
+</div>`).join("");
+
+// ══ PAGE 2: RCA ═══════════════════════════════════════════════════════
+const cb=document.getElementById("corr-bars");
+CORR.forEach(c=>{
+  const d=document.createElement("div"); d.className="brow";
+  const pct=(Math.abs(c.r)/0.12*100).toFixed(1);
+  const col=c.sig?(c.r<0?R:B):"#d1d5db";
+  d.innerHTML=`<div style="font-size:9px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${c.p.replace(/_/g," ")}</div>
+    <div><div class="bfill" style="width:${pct}%;background:${col}"></div></div>
+    <div style="font-size:9px;font-weight:600;color:${col};text-align:right">${c.r>=0?"+":""}${c.r.toFixed(3)}${c.sig?" ✓":""}</div>`;
+  cb.appendChild(d);
+});
+document.getElementById("pareto-div").innerHTML=PARETO.map((p,i)=>`
+  <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f3f4f6">
+    <div style="width:14px;height:14px;background:${i<2?R:"#f59e0b"};border-radius:3px;flex-shrink:0"></div>
+    <div style="flex:1;font-size:11px;font-weight:500">${p.c}</div>
+    <div style="font-size:10px;color:#6b7280;margin-right:6px">n=${p.count} (${p.pct}%)</div>
+    <div style="font-size:10px;font-weight:600;color:${p.imp<0?R:"#22c55e"}">${p.imp>=0?"+":""}${p.imp.toFixed(3)}%</div>
+  </div>`).join("");
+
+let activeFish="Method";
+function renderFish(){
+  const ft=document.getElementById("fish-tabs");
+  const fc=document.getElementById("fish-content");
+  ft.innerHTML=Object.keys(FISH).map(k=>`<button class="fish-btn${k===activeFish?" on":""}" onclick="activeFish='${k}';renderFish()" style="${k===activeFish?`border-color:${FISH[k].col};color:${FISH[k].col};background:${FISH[k].col}18`:""}>${k}</button>`).join("");
+  const f=FISH[activeFish];
+  fc.innerHTML=f.items.map(it=>`<div class="fish-item" style="background:${f.col}08;border:1px solid ${f.col}30">• ${it}</div>`).join("");
+}
+renderFish();
+
+// ══ PAGE 3: BOTTLENECK ════════════════════════════════════════════════
+const cve=document.getElementById("cv-bars");
+CV_RANK.forEach(item=>{
+  const d=document.createElement("div"); d.className="brow";
+  const pct=(item.cv/65*100).toFixed(1);
+  const col=cvCol(item.cv);
+  d.innerHTML=`<div style="font-size:9px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${item.p.replace(/_/g," ")}</div>
+    <div><div class="bfill" style="width:${pct}%;background:${col}"></div></div>
+    <div style="font-size:9px;font-weight:600;color:${col};text-align:right">${item.cv}%</div>`;
+  cve.appendChild(d);
+});
+document.getElementById("stage-div").innerHTML=STAGES.map(s=>`
+  <div style="display:grid;grid-template-columns:1fr auto;gap:6px;padding:7px 0;border-bottom:1px solid #f3f4f6;align-items:center">
+    <div><div style="font-size:11px;font-weight:600">${s.s}</div><div style="font-size:10px;color:#6b7280">Worst: ${s.worst.replace(/_/g," ")} · Sat=${s.sat}%</div></div>
+    <div style="text-align:right"><div style="font-size:14px;font-weight:700;color:${cvCol(s.cv)}">${s.cv}%</div></div>
+  </div>`).join("");
+document.getElementById("whatif-div").innerHTML=WHATIF.map(w=>`
+  <div style="display:grid;grid-template-columns:1fr auto;gap:6px;padding:6px 0;border-bottom:1px solid #f3f4f6;align-items:center">
+    <div><div style="font-size:11px;font-weight:600">${w.p.replace(/_/g," ")}</div><div style="font-size:10px;color:#6b7280">CV: ${w.from}% → ${w.to}%</div></div>
+    <div style="font-size:14px;font-weight:700;color:#22c55e">+${w.gain.toFixed(2)}%</div>
+  </div>`).join("");
+
+// ══ PAGE 4: SPC ═══════════════════════════════════════════════════════
+const SPC_MEAN=49.7519,SPC_UCL=66.7554,SPC_LCL=32.7483,SPC_U2=61.0875,SPC_L2=38.4162;
+new Chart(document.getElementById("c-spc"),{
+  type:"line",
+  data:{labels:LABS,datasets:[{
+    data:PY,borderColor:B,borderWidth:1.2,
+    pointRadius:PY.map(v=>v>SPC_U2||v<SPC_L2?4:0),
+    pointBackgroundColor:PY.map(v=>v>SPC_U2||v<SPC_L2?"#ef4444":B),
+    fill:false,tension:0.2,label:"Yield %"
+  }]},
+  options:{plugins:{legend:{display:false}},
+    scales:{y:{min:30,max:70,grid:{color:"rgba(0,0,0,0.04)"}},x:{ticks:{maxTicksLimit:8},grid:{display:false}}},
+    responsive:true,maintainAspectRatio:true}
+});
+// Manual SPC lines (annotation plugin not available offline)
+setTimeout(()=>{
+  const canvas=document.getElementById("c-spc");
+  const ctx=canvas.getContext("2d");
+  const chart=Chart.getChart(canvas);
+  if(!chart)return;
+  const yScale=chart.scales.y;
+  const xMin=chart.chartArea.left, xMax=chart.chartArea.right;
+  [[SPC_UCL,"#ef4444"],[SPC_U2,"#f59e0b"],[SPC_MEAN,"#9ca3af"],[SPC_L2,"#f59e0b"],[SPC_LCL,"#ef4444"]].forEach(([val,col])=>{
+    const y=yScale.getPixelForValue(val);
+    ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=1;
+    ctx.setLineDash(val===SPC_MEAN?[3,3]:[5,3]);
+    ctx.beginPath(); ctx.moveTo(xMin,y); ctx.lineTo(xMax,y); ctx.stroke(); ctx.restore();
+  });
+},300);
+
+const ve=document.getElementById("viol-bars");
+VIOLS.forEach(v=>{
+  const d=document.createElement("div"); d.className="brow";
+  const p1=(v.r3*2.8).toFixed(0), p2=(v.r4*2.8).toFixed(0);
+  d.innerHTML=`<div style="font-size:9px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${v.p.replace(/_/g," ")}</div>
+    <div style="display:flex;gap:2px;align-items:center">
+      <div class="bfill" style="width:${p1}px;background:${R}"></div>
+      <div class="bfill" style="width:${p2}px;background:${B};opacity:0.7"></div>
+    </div>
+    <div style="font-size:9px;font-weight:600;text-align:right">${v.r3+v.r4}</div>`;
+  ve.appendChild(d);
+});
+new Chart(document.getElementById("c-cpk"),{
+  type:"bar",
+  data:{labels:CAP.map(c=>c.p.replace(/_/g," ")),datasets:[{data:CAP.map(c=>c.cpk),backgroundColor:CAP.map(c=>cpkCol(c.cpk)),borderRadius:4}]},
+  options:{plugins:{legend:{display:false}},
+    scales:{y:{min:0,max:1.5,grid:{color:"rgba(0,0,0,0.04)"}},x:{ticks:{font:{size:9}},grid:{display:false}}},
+    responsive:true,maintainAspectRatio:true}
+});
+setTimeout(()=>{
+  const canvas=document.getElementById("c-cpk");
+  const chart=Chart.getChart(canvas);
+  if(!chart)return;
+  const ctx=canvas.getContext("2d");
+  const yScale=chart.scales.y;
+  const xMin=chart.chartArea.left,xMax=chart.chartArea.right;
+  [[1.0,"#f59e0b"],[1.33,"#22c55e"]].forEach(([val,col])=>{
+    const y=yScale.getPixelForValue(val);
+    ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=1.5;
+    ctx.setLineDash([5,3]);
+    ctx.beginPath(); ctx.moveTo(xMin,y); ctx.lineTo(xMax,y); ctx.stroke(); ctx.restore();
+  });
+},300);
+
+// ══ PAGE 5: DMAIC ════════════════════════════════════════════════════
+let activePhase=0;
+function renderDmaic(){
+  const ph=document.getElementById("dm-phases");
+  ph.innerHTML=DMAIC_DATA.map((d,i)=>`
+    <div style="display:flex;align-items:center">
+      <div class="dm-ph" style="border-color:${i===activePhase?d.col:"#e5e7eb"};background:${i===activePhase?d.col+"15":"#fff"}" onclick="activePhase=${i};renderDmaic()">
+        <div style="font-size:18px">${d.icon}</div>
+        <div style="font-size:11px;font-weight:600;color:${i===activePhase?d.col:d.done?"#22c55e":"#9ca3af"}">${d.phase}</div>
+        <div style="font-size:13px">${d.done?"✅":"⬜"}</div>
+      </div>
+      ${i<4?`<div class="dm-cn" style="background:${DMAIC_DATA[i+1].done?"#22c55e":"#e5e7eb"}"></div>`:""}
+    </div>`).join("");
+  const d=DMAIC_DATA[activePhase];
+  document.getElementById("dm-content").innerHTML=`
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+      <span style="font-size:22px">${d.icon}</span>
+      <span style="font-size:15px;font-weight:700;color:${d.col}">${d.phase} phase — ${d.done?"complete ✅":"in progress 🔄"}</span>
+    </div>
+    <div class="g3">
+      ${d.items.map(([k,v])=>`<div style="background:#f8fafc;border-radius:8px;padding:10px;border:1px solid ${d.col}20">
+        <div style="font-size:10px;font-weight:700;color:${d.col};margin-bottom:4px;text-transform:uppercase;letter-spacing:0.3px">${k}</div>
+        <div style="font-size:11px;color:#374151;line-height:1.5">${v}</div>
+      </div>`).join("")}
+    </div>`;
+}
+renderDmaic();
+
+// ══ TAB SWITCHING ════════════════════════════════════════════════════
+function show(i){
+  document.querySelectorAll(".tab").forEach((t,j)=>t.classList.toggle("on",i===j));
+  document.querySelectorAll(".page").forEach((p,j)=>p.classList.toggle("on",i===j));
+}
+</script>
+</body>
+</html>

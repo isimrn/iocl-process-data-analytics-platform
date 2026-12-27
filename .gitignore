@@ -1,0 +1,59 @@
+
+# Python cache
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+
+# macOS files
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+Icon?
+
+# Temporary Office files
+~$*
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Build files
+build/
+dist/
+*.egg-info/
+
+# Personal and restricted documents
+Simran.pdf
+IOCL_Process_Data_Analytics_Training_Report.docx
+IOCL_Process_Data_Analytics_Training_Report.pdf
+Process_Data_Analytics_Platform(1).pptx
+
+# Exclude all datasets and generated outputs
+data/*
+
+# Keep the processed folder but exclude its contents
+!data/processed/
+data/processed/*
+
+# Keep only the interactive dashboard
+!data/processed/dashboard.html
+# Duplicate dashboard (kept locally)
+src/dashboard/dashboard.html
